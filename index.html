@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دارك | مطور تطبيقات واتساب</title>
+    <!-- إضافة أيقونة للموقع (فافيكون) اختياري -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='red'>🔥</text></svg>">
+    <style>
+        /* إعادة تعيين الإعدادات */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a; /* أسود خلفية */
+            color: #e0e0e0; /* رمادي فاتح للنصوص */
+            line-height: 1.7;
+            direction: rtl; /* محتوى عربي */
+        }
+
+        /* شريط التحميل الوهمي (زي الي في الوصف) */
+        .loading-bar-container {
+            background-color: #1a1a1a;
+            padding: 15px 20px;
+            margin: 20px;
+            border-radius: 50px;
+            border: 1px solid #ff0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+            text-align: center;
+            font-family: monospace;
+            letter-spacing: 2px;
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+        .loading-bar {
+            background-color: #2a2a2a;
+            border-radius: 30px;
+            margin: 10px 0 5px;
+            padding: 5px;
+        }
+        .loading-progress {
+            background: linear-gradient(90deg, #8b0000, #ff0000);
+            width: 100%; /* تم التسجيل */
+            height: 10px;
+            border-radius: 30px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; box-shadow: 0 0 10px #ff0000; }
+            100% { opacity: 0.8; }
+        }
+
+        /* الحاوية الرئيسية */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* رأس الموقع */
+        header {
+            text-align: center;
+            padding: 40px 0 20px;
+            border-bottom: 3px solid #ff0000;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 4rem;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000, 2px 2px 0 #000;
+            letter-spacing: 5px;
+        }
+        .subtitle {
+            font-size: 1.5rem;
+            color: #ccc;
+            margin-top: 10px;
+        }
+        .subtitle span {
+            color: #ff3333;
+            font-weight: bold;
+            background: #1a1a1a;
+            padding: 5px 15px;
+            border-radius: 30px;
+            border: 1px dashed #ff0000;
+        }
+
+        /* بطاقات المميزات والخدمات */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        .feature-card {
+            background: #111;
+            border: 1px solid #330000;
+            border-radius: 20px;
+            padding: 25px 20px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.2);
+            border-top: 3px solid #ff0000;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: #ff0000;
+            box-shadow: 0 15px 30px rgba(255, 0, 0, 0.5);
+            background: #1a1a1a;
+        }
+        .feature-card h3 {
+            color: #ff3333;
+            font-size: 1.7rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feature-card p {
+            color: #bbb;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .feature-card .badge {
+            background: #ff0000;
+            color: #000;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* قسم المشاكل والحلول (هاشتاقات) */
+        .solutions-section {
+            background: #0d0d0d;
+            border-radius: 40px;
+            padding: 30px;
+            margin: 50px 0;
+            border: 1px solid #ff0000;
+            box-shadow: inset 0 0 30px #1a0000;
+        }
+        .section-title {
+            color: #ff0000;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .hashtag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .hashtag {
+            background: #1f1f1f;
+            color: #ff6666;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            border: 1px solid #440000;
+            transition: 0.2s;
+            cursor: default;
+            box-shadow: 0 2px 5px #000;
+        }
+        .hashtag:hover {
+            background: #ff0000;
+            color: #000;
+            border-color: #fff;
+            font-weight: bold;
+            transform: scale(1.1);
+        }
+
+        /* الفواصل المزخرفة (زي الي في الطلب) */
+        .divider {
+            text-align: center;
+            margin: 40px 0;
+            color: #ff0000;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            word-break: keep-all;
+        }
+        .divider span {
+            background: #0a0a0a;
+            padding: 0 20px;
+        }
+
+        /* روابط التواصل */
+        .links-box {
+            background: #000;
+            border: 2px solid #ff0000;
+            border-radius: 60px;
+            padding: 30px;
+            text-align: center;
+            margin: 40px 0;
+        }
+        .links-box h2 {
+            color: #ff3333;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .social-btn {
+            background: #1a1a1a;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.3rem;
+            border: 2px solid #ff0000;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .social-btn:hover {
+            background: #ff0000;
+            color: black;
+            border-color: white;
+            box-shadow: 0 0 30px red;
+        }
+
+        /* قسم الفيديو الوهمي / الإعلان */
+        .promo-box {
+            background: linear-gradient(145deg, #1a0000, #000);
+            padding: 40px 20px;
+            border-radius: 50px;
+            border: 2px solid #b30000;
+            margin: 50px 0;
+            text-align: center;
+        }
+        .promo-box h3 {
+            color: #ff4d4d;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        .promo-box p {
+            font-size: 1.3rem;
+            margin: 10px 0;
+        }
+        .fire-emoji {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px red);
+        }
+
+        /* رسالة حقوق */
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            border-top: 1px solid #330000;
+            color: #777;
+            font-size: 1.1rem;
+        }
+        footer strong {
+            color: #ff4d4d;
+        }
+
+        /* نص وهمي للمشاركة */
+        .fake-cmd {
+            background: #0a0a0a;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #ff3333;
+            font-family: monospace;
+            color: #0f0;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            margin: 30px 0;
+            box-shadow: 0 0 20px rgba(255,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- رأس الموقع -->
+        <header>
+            <h1>🔥 D A R K 🔥</h1>
+            <div class="subtitle">
+                <span>مطور تطبيقات - واتساب & بايثون & HTML</span>
+            </div>
+            <p style="margin-top: 20px; font-size: 1.3rem; color: #ff6666;">
+                افجر نسخه في المجال 2025 | بدون ربط جهاز ضد الحظر | بتتكلم في الرومات المقفوله | بمميزات جباره 😮❤
+            </p>
+        </header>
+
+        <!-- شريط التحميل الوهمي من الوصف -->
+        <div class="loading-bar-container">
+            <div style="display: flex; justify-content: space-between; color: #ff5e5e;">
+                <span>■□□□□ 10% 😭💋</span>
+                <span>■■■□□□ 30% 😍👑</span>
+                <span>■■■■■□□□□ 50% 🦅🙇🏻‍♂️</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; color: #ff9999;">
+                <span>■■■■■■■□□□ 70% 💀👑</span>
+                <span>■■■■■■■■■■ 100% 🍻💀</span>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <div style="font-size: 1.2rem; margin-top: 10px; color: #fff;">
+                ✅ *تـم تـسـجـل دخـول* ✅
+            </div>
+            <div style="color: #ffcccc; font-size: 0.9rem; margin-top: 8px;">
+                `تـفـاعل و تـع اسـتـلم هـديـه يـقـلـبـي`
+            </div>
+        </div>
+
+        <!-- عبارات الترحيب والمشاكل -->
+        <div style="text-align: center; margin: 30px 0;">
+            <h2 style="color: #ff3333;">💬 واتساب طرزان ضد الحظر بدون ربط جهاز !!</h2>
+            <p style="font-size: 1.2rem;">حل مشكلة تعذر ربط الجهاز | تشغيل رقمك المحظور بدون ربط</p>
+            <p style="color: #ff4d4d;">🔴 تحديث واتساب الذهبي ضد الحظر 2025 😯!! فتح واتساب الذهبي بعد الحظر</p>
+        </div>
+
+        <!-- بطاقات المميزات (افجر النسخ) -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>⚡ واتساب طرزان</h3>
+                <p>ضد الحظر 2025 • بدون ربط جهاز • تشغيل في الرومات المقفولة</p>
+                <p>✅ حل مشكلة "تعذر ربط الجهاز" و "تحتاج إلى واتساب رسمي"</p>
+                <span class="badge">جديد 2025</span>
+            </div>
+            <div class="feature-card">
+                <h3>🔥 واتساب الذهبي</h3>
+                <p>افجر نسخه في المجال • ضد الفيروسات • بدون تهنيج</p>
+                <p>🔓 تشغيل الرقم المحظور • تحديث 2025</p>
+                <span class="badge">ذهبي</span>
+            </div>
+            <div class="feature-card">
+                <h3>💣 كراش + حرق نسخ</h3>
+                <p>بوت كراش نسخ الواتساب • طريقة حرق النسخ 2025 • بوت حرق نسخ بالتيرمكس</p>
+                <p>⛏️ #افجر_بوت_حرق_نسخ_واتساب</p>
+                <span class="badge">أقوى بوت</span>
+            </div>
+            <div class="feature-card">
+                <h3>🛡️ حل جميع المشاكل</h3>
+                <p>حل مشكلة حظر الواتساب • تحتاج إلى تطبيق رسمي • تعذر ربط الجهاز • عدم التثبيت لهواوي</p>
+                <span class="badge">شامل</span>
+            </div>
+        </div>
+
+        <!-- فواصل بالزخارف المطلوبة -->
+        <div class="divider">
+            <span>❞ـــــۥـــۥــۥــــۥـــــۥــــۥــۥــۥــ𖣦ــۥــۥـــــــۥــــۥــۥـــۥــــــ❝</span>
+        </div>
+
+        <!-- قسم خاص بالهاشتاقات (كل الي ذكرته) -->
+        <div class="solutions-section">
+            <h2 class="section-title">#أحدث_الحلول_2025</h2>
+            <div class="hashtag-cloud">
+                <span class="hashtag">#حل_مشكلة_حظر_الواتساب</span>
+                <span class="hashtag">#واتساب_الذهبي</span>
+                <span class="hashtag">#واتساب_بدون_ربط_الأجهزة</span>
+                <span class="hashtag">#تحديث_واتساب</span>
+                <span class="hashtag">#تحميل_واتساب_الذهبي</span>
+                <span class="hashtag">#واتساب_ضد_الحظر</span>
+                <span class="hashtag">#التحديث_الجديد</span>
+                <span class="hashtag">#واتساب_بدون_إعلانات</span>
+                <span class="hashtag">#واتساب_بدون_رقم</span>
+                <span class="hashtag">#واتساب_جديد</span>
+                <span class="hashtag">#تثبيت_واتساب</span>
+                <span class="hashtag">#حل_مشاكل_واتساب</span>
+                <span class="hashtag">#واتساب_الايفون_للاندرويد</span>
+                <span class="hashtag">#طريقة_حرق_نسخ_الواتساب_2025</span>
+                <span class="hashtag">#بوت_كراش_نسخ_الواتساب</span>
+                <span class="hashtag">#افجر_بوت_حرق_نسخ_واتساب</span>
+                <span class="hashtag">#كراش_النسخ</span>
+                <span class="hashtag">#نسخه_قطع_نت</span>
+                <span class="hashtag">#افجر_نسخه_في_المجال_2025</span>
+                <span class="hashtag">#واتساب_ضد_تهنيج_فيرس_الأنمي</span>
+                <span class="hashtag">#ملف_سرعه</span>
+            </div>
+            <p style="text-align: center; color: #aaa; margin-top: 20px;">
+                🔥 أكتر من 100 هاشتاج حصري لمشاكل وحلول الواتساب 🔥
+            </p>
+        </div>
+
+        <!-- قسم تذكير بالاشتراك واللايك والجرس -->
+        <div class="promo-box">
+            <p class="fire-emoji">😈❤️‍🔥</p>
+            <h3>🔔 متنساش تشترك في القناة 🤙🏾</h3>
+            <p>◖ مـتـنـسـاش تـحـط لايـك ؏ الـفـيـديـو 👍🏻</p>
+            <p>◖ مـتـنـسـاش رأيـڪ فـي ڪـومـنـت جـمـيـل 📝</p>
+            <p>◖ مـتـنـسـاش تـفـعـل الـجـرس يـنـجـم 🛎</p>
+            <div style="margin-top: 20px;">
+                <span style="background: black; padding: 10px 25px; border-radius: 40px; border: 2px solid red; color: white;">⭐ صلّي على النبي ﷺ 💗🫶</span>
+            </div>
+        </div>
+
+        <!-- الفاصل التاني -->
+        <div class="divider">
+            <span>❞ـــــۥـــۥــۥــــۥـــــۥــــۥــۥــۥــ𖣦ــۥــۥـــــــۥــــۥــۥـــۥــــــ❝</span>
+        </div>
+
+        <!-- روابط قناة تيليجرام وجروب الواتساب -->
+        <div class="links-box">
+            <h2>📲 تـوابـع دارڪ الرسمية</h2>
+            <div class="social-links">
+                <a href="https://t.me/DARK_X222" target="_blank" class="social-btn">
+                    🚀 تيليجرام: @DARK_X222
+                </a>
+                <a href="https://chat.whatsapp.com/LuYBLXmuI0PDgilJGksvcl?mode=gi_t" target="_blank" class="social-btn">
+                    💬 جروب واتساب الرسمي
+                </a>
+            </div>
+            <p style="margin-top: 25px; color: #ff6666; font-size: 1.2rem;">
+                *ڪـنـا هـنـا#<br>_*لنڪ قـناتـۍ لزم تڪون فيهـا🫶🥹*_
+            </p>
+        </div>
+
+        <!-- الفاصل الثالث -->
+        <div class="divider">
+            <span>❞ـــــۥـــۥــۥــــۥـــــۥــــۥــۥــۥــ𖣦ــۥــۥـــــــۥــــۥــۥـــۥــــــ❝</span>
+        </div>
+
+        <!-- قسم الكوماندات الوهمية (طريقة حرق النسخ) -->
+        <div class="fake-cmd">
+            <span style="color: #ff5555;">root@dark:~#</span> python3 whatsapp_crash.py --target <br>
+            <span style="color: #ff5555;">[✓]</span> جاري تجهيز بوت كراش نسخ الواتساب 2025... <br>
+            <span style="color: #ff5555;">[✓]</span> وضع الرومات المقفولة: مفعل <br>
+            <span style="color: #ff5555;">[✓]</span> نظام ضد الحظر: متصل <br>
+            <span style="color: #ffaa00;">[!]</span> افجر نسخه في المجال بدون ربط جهاز ... <br>
+            <span style="color: #00ff00;">[*]</span> تم التشغيل بنجاح على تيرمكس + بانل <br>
+        </div>
+
+        <!-- خاتمة وحقوق -->
+        <footer>
+            <p>
+                ◖ جميع الحقوق محفوظة 2026 لدي <strong>دارڪ</strong> ◖<br>
+                #افجر_نسخه_في_المجال_2025 #واتساب_الذهبي_2026 #دارك
+            </p>
+            <p style="margin-top: 15px; color: #555;">
+                *جـيـن نـخـدها يـفـطـࢪات🌚💋* *بي اخوتنا يقلبي مش اكتر🌚💋*
+            </p>
+        </footer>
+
+    </div> <!-- نهاية الحاوية -->
+</body>
+</html>
